@@ -24,7 +24,7 @@ try {
 // --- Створення HTTP-сервера ---
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, http://${options.host}:${options.port});
+    const url = new URL(req.url, `http://${options.host}:${options.port}`);
     const humidity = url.searchParams.get('humidity') === 'true';
     const minRainfall = parseFloat(url.searchParams.get('min_rainfall'));
 
@@ -36,20 +36,19 @@ const server = http.createServer(async (req, res) => {
       filtered = filtered.filter(r => r.Rainfall > minRainfall);
     }
 
-// --- Формування XML ---
-const xmlData = {
-  weather_data: {
-    record: filtered.map(r => {
-      const record = {
-        rainfall: r.Rainfall,
-        pressure3pm: r.Pressure3pm,
-      };
-      if (humidity) record.humidity = r.Humidity3pm;
-      return record;
-    })
-  }
-};
-
+    // --- Формування XML ---
+    const xmlData = {
+      weather_data: {
+        record: filtered.map(r => {
+          const record = {
+            rainfall: r.Rainfall,
+            pressure3pm: r.Pressure3pm,
+          };
+          if (humidity) record.humidity = r.Humidity3pm;
+          return record;
+        }),
+      },
+    };
 
     const builder = new XMLBuilder({ format: true });
     const xmlContent = builder.build(xmlData);
@@ -64,5 +63,5 @@ const xmlData = {
 
 // --- Запуск сервера ---
 server.listen(options.port, options.host, () => {
-  console.log(Server running at http://${options.host}:${options.port});
+  console.log(`Server running at http://${options.host}:${options.port}`);
 });
